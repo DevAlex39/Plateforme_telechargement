@@ -22,6 +22,25 @@ cp .env.example .env   # puis renseigner ADMIN_USER / ADMIN_PASSWORD
 npm run dev
 ```
 
+## Production (VPS)
+
+Le serveur Nitro (`node .output/server/index.mjs`) **ne lit pas `.env`** tout seul.
+On passe par PM2 + `ecosystem.config.cjs` (qui parse `.env` explicitement) :
+
+```bash
+npm install
+npm run build
+pm2 start ecosystem.config.cjs
+pm2 save
+```
+
+Mise à jour :
+
+```bash
+git pull && npm install && npm run build
+pm2 restart ecosystem.config.cjs --update-env
+```
+
 ## Modèle de données
 
 | Table | Champs |
