@@ -2,14 +2,17 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-09-01',
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
+  // Ces valeurs sont surchargées au runtime par les variables d'environnement
+  // préfixées NUXT_ : NUXT_ADMIN_USER, NUXT_ADMIN_PASSWORD, NUXT_DB_PATH,
+  // NUXT_UPLOAD_DIR, NUXT_MAX_UPLOAD_MB, NUXT_PUBLIC_SITE_NAME.
   runtimeConfig: {
-    adminUser: process.env.ADMIN_USER || 'admin',
-    adminPassword: process.env.ADMIN_PASSWORD || 'admin123',
-    dbPath: process.env.DB_PATH || './data/telechargement.db',
-    uploadDir: process.env.UPLOAD_DIR || './data/uploads',
-    maxUploadMb: process.env.MAX_UPLOAD_MB || '200',
+    adminUser: 'admin',
+    adminPassword: 'admin123',
+    dbPath: './data/telechargement.db',
+    uploadDir: './data/uploads',
+    maxUploadMb: '200',
     public: {
-      siteName: process.env.SITE_NAME || 'AlpaStudio · Téléchargements',
+      siteName: 'AlpaStudio · Téléchargements',
     },
   },
   nitro: {
