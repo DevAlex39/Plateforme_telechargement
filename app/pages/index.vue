@@ -42,7 +42,8 @@
     <p v-if="pending" class="state muted">Chargement…</p>
     <p v-else-if="error" class="state err">Impossible de charger les fichiers.</p>
     <p v-else-if="!filteredGroupes.length" class="state muted">
-      Aucun résultat{{ q ? ` pour « ${q} »` : '' }}.
+      <template v-if="q || groupeFiltre !== ''">Aucun résultat{{ q ? ` pour « ${q} »` : '' }}.</template>
+      <template v-else>Aucun fichier disponible pour le moment.</template>
     </p>
 
     <!-- Groupes -->
