@@ -1,4 +1,4 @@
-import { writeFile, rm } from 'fs/promises'
+import { rm } from 'fs/promises'
 import { join } from 'path'
 
 export default defineEventHandler(async (event) => {
@@ -12,41 +12,43 @@ export default defineEventHandler(async (event) => {
   if (!rows.length) throw createError({ statusCode: 404, message: 'Fichier introuvable.' })
   const current = rows[0] as any
 
-  const form = await readMultipartFormData(event)
-  if (!form) throw createError({ statusCode: 400, message: 'Aucune donnée reçue.' })
+  const { fields, file } = await parseUpload(event)
 
-  const field = (name: string) =>
-    form.find((f) => f.name === name && !f.filename)?.data?.toString('utf-8').trim() || ''
-  const fileField = form.find((f) => f.name === 'file' && f.filename)
+  const root = uploadRoot()
+  const cleanupNew = () =>
+    file ? rm(join(root, file.stockage), { force: true }).catch(() => {}) : Promise.resolve()
 
-  const titre = field('titre')
-  const description = field('description')
-  const groupeId = Number(field('groupe_id'))
+  const titre = (fields.titre || '').trim()
+  const description = (fields.description || '').trim()
+  const groupeId = Number(fields.groupe_id)
 
-  if (!titre) throw createError({ statusCode: 400, message: 'Le titre est obligatoire.' })
-  if (!groupeId) throw createError({ statusCode: 400, message: 'Le groupe est obligatoire.' })
+  if (!titre) {
+    await cleanupNew()
+    throw createError({ statusCode: 400, message: 'Le titre est obligatoire.' })
+  }
+  if (!groupeId) {
+    await cleanupNew()
+    throw createError({ statusCode: 400, message: 'Le groupe est obligatoire.' })
+  }
 
   const { rows: g } = await db.execute({ sql: 'SELECT id FROM groupes WHERE id = ?', args: [groupeId] })
-  if (!g.length) throw createError({ statusCode: 400, message: 'Groupe introuvable.' })
+  if (!g.length) {
+    await cleanupNew()
+    throw createError({ statusCode: 400, message: 'Groupe introuvable.' })
+  }
 
   let stockage = current.stockage as string
   let nomOriginal = current.nom_original as string
   let taille = Number(current.taille)
   let mime = current.mime as string
 
-  if (fileField?.data?.length) {
-    if (fileField.data.length > maxUploadBytes()) {
-      const config = useRuntimeConfig()
-      throw createError({ statusCode: 413, message: `Fichier trop volumineux (max ${config.maxUploadMb} Mo).` })
-    }
-    const root = uploadRoot()
-    const newStockage = makeStorageName(fileField.filename || 'fichier')
-    await writeFile(join(root, newStockage), fileField.data)
+  if (file) {
+    // Nouveau fichier fourni : on remplace, puis on supprime l'ancien.
     await rm(join(root, stockage), { force: true }).catch(() => {})
-    stockage = newStockage
-    nomOriginal = fileField.filename || 'fichier'
-    taille = fileField.data.length
-    mime = fileField.type || 'application/octet-stream'
+    stockage = file.stockage
+    nomOriginal = file.nomOriginal
+    taille = file.taille
+    mime = file.mime
   }
 
   await db.execute({

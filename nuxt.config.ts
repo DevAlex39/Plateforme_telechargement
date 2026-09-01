@@ -10,7 +10,7 @@ export default defineNuxtConfig({
     adminPassword: 'admin123',
     dbPath: './data/telechargement.db',
     uploadDir: './data/uploads',
-    maxUploadMb: '200',
+    maxUploadMb: '2000',
     public: {
       siteName: 'AlpaStudio · Téléchargements',
     },
