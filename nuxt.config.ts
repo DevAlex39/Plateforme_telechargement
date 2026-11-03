@@ -7,7 +7,7 @@ export default defineNuxtConfig({
   // NUXT_UPLOAD_DIR, NUXT_MAX_UPLOAD_MB, NUXT_PUBLIC_SITE_NAME.
   runtimeConfig: {
     adminUser: 'admin',
-    adminPassword: 'admin123',
+    adminPassword: '', // vide = connexion admin impossible (aucun mot de passe par défaut)
     dbPath: './data/telechargement.db',
     uploadDir: './data/uploads',
     maxUploadMb: '2000',
